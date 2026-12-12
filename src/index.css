@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #060d1f;
+    color: #f1f5f9;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Custom glow and grid utilities for HITMS Royal Navy & Academic Gold UI */
+.bg-immersive-radial {
+  background-color: #060d1f;
+  background-image: radial-gradient(circle at 50% -20%, #0f2854 0%, #060d1f 80%);
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.glow-royal {
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+}
+
+.glow-gold {
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+}
+

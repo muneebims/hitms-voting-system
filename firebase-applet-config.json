@@ -1,0 +1,10 @@
+{
+  "projectId": "hitms-voting-system",
+  "appId": "1:637927097060:web:e320a51cfc91f586bf62f1",
+  "apiKey": "AIzaSyDIVuv6WG7z6f4hN7UX5D10yky0whJeN1E",
+  "authDomain": "hitms-voting-system.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "hitms-voting-system.firebasestorage.app",
+  "messagingSenderId": "637927097060",
+  "measurementId": ""
+}

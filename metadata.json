@@ -1,0 +1,6 @@
+{
+  "name": "HITMS Voting System",
+  "description": "A secure, dynamic HITMS student voting system with real-time tracking, configurable election positions and vote caps, admin candidate management, automated winner announcement, audio celebration, and admin audit dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
