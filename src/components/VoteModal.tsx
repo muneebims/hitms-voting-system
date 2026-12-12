@@ -2,6 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { useElection } from '../context/ElectionContext';
 import { Candidate } from '../types';
 import { maskStudentId } from '../utils/validation';
+import {
+  playSelectSound,
+  playSuccessChord,
+  playErrorBuzz,
+  playWinnerFanfare
+} from '../utils/soundEffects';
 import { 
   X, 
   Vote, 
@@ -50,15 +56,26 @@ export const VoteModal: React.FC<VoteModalProps> = ({
   const [copiedReceipt, setCopiedReceipt] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
+  // Set initial candidate ONLY when the modal opens or initialCandidateId changes
   useEffect(() => {
-    if (initialCandidateId) {
-      setSelectedCandidateId(initialCandidateId);
-    } else if (candidates.length > 0 && !selectedCandidateId) {
-      setSelectedCandidateId(candidates[0].id);
+    if (isOpen) {
+      if (initialCandidateId) {
+        setSelectedCandidateId(initialCandidateId);
+      } else if (candidates.length > 0) {
+        setSelectedCandidateId(candidates[0].id);
+      }
     }
-  }, [initialCandidateId, candidates, selectedCandidateId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialCandidateId]);
 
-  // Reset local state on open
+  // Fallback if candidates finish loading slightly after the modal opens
+  useEffect(() => {
+    if (isOpen && !selectedCandidateId && candidates.length > 0) {
+      setSelectedCandidateId(initialCandidateId || candidates[0].id);
+    }
+  }, [isOpen, candidates, initialCandidateId, selectedCandidateId]);
+
+  // Reset local form state on open
   useEffect(() => {
     if (isOpen) {
       setErrorMessage('');
@@ -83,16 +100,19 @@ export const VoteModal: React.FC<VoteModalProps> = ({
     setErrorMessage('');
 
     if (isCompleted || totalVotes >= maxVotes) {
+      playErrorBuzz();
       setErrorMessage(`Election Closed — Maximum ${maxVotes} Votes Reached.`);
       return;
     }
 
     if (isPaused) {
+      playErrorBuzz();
       setErrorMessage('Voting is currently paused by the Election Commissioner.');
       return;
     }
 
     if (!selectedCandidateId) {
+      playErrorBuzz();
       setErrorMessage('Please select a candidate before casting your vote.');
       return;
     }
@@ -102,8 +122,14 @@ export const VoteModal: React.FC<VoteModalProps> = ({
     setIsSubmitting(false);
 
     if (!result.success) {
+      playErrorBuzz();
       setErrorMessage(result.message);
     } else {
+      if (totalVotes + 1 >= maxVotes) {
+        playWinnerFanfare();
+      } else {
+        playSuccessChord();
+      }
       setErrorMessage('');
     }
   };
@@ -112,6 +138,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
     if (lastVoteReceipt) {
       const text = `${title} Receipt\nPosition: ${positionRole}\nStudent ID: ${maskStudentId(lastVoteReceipt.studentId)}\nCandidate: ${lastVoteReceipt.candidateName}\nReceipt Code: ${lastVoteReceipt.receiptCode}\nTimestamp: ${lastVoteReceipt.timestamp}\nVote #${lastVoteReceipt.voteNumber} of ${maxVotes}`;
       navigator.clipboard.writeText(text).then(() => {
+        playSuccessChord();
         setCopiedReceipt(true);
         setTimeout(() => setCopiedReceipt(false), 2500);
       });
@@ -204,6 +231,8 @@ export const VoteModal: React.FC<VoteModalProps> = ({
               {/* Action Buttons for Receipt */}
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <button
+                  type="button"
+                  data-no-sound
                   onClick={handleCopyReceipt}
                   className="flex-1 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors border border-sky-400/20 cursor-pointer"
                   id="receipt-copy-btn"
@@ -213,6 +242,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
                 </button>
 
                 <button
+                  type="button"
                   onClick={handlePrint}
                   className="py-3.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors border border-sky-400/20 cursor-pointer"
                   id="receipt-print-btn"
@@ -223,6 +253,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
 
                 {lastVoteReceipt.voteNumber >= maxVotes && onViewWinner ? (
                   <button
+                    type="button"
                     onClick={() => {
                       onClose();
                       onViewWinner();
@@ -235,6 +266,7 @@ export const VoteModal: React.FC<VoteModalProps> = ({
                   </button>
                 ) : (
                   <button
+                    type="button"
                     onClick={onClose}
                     className="py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white font-bold uppercase tracking-widest text-xs transition-colors cursor-pointer"
                     id="receipt-done-btn"
@@ -272,7 +304,11 @@ export const VoteModal: React.FC<VoteModalProps> = ({
                       <button
                         type="button"
                         key={cand.id}
+                        data-no-sound
                         onClick={() => {
+                          if (selectedCandidateId !== cand.id) {
+                            playSelectSound();
+                          }
                           setSelectedCandidateId(cand.id);
                           setErrorMessage('');
                         }}
