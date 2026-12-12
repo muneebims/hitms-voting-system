@@ -112,19 +112,39 @@ export interface ElectionState {
   lastResetAt?: string;
 }
 
+export interface ProjectFeature {
+  title: string;
+  points: string[];
+}
+
+export interface DeployedProject {
+  id: string;
+  title: string;
+  tagline: string;
+  subtitle: string;
+  description: string;
+  badge: string;
+  liveUrl: string;
+  githubUrl?: string;
+  imageUrl?: string;
+  credit?: string;
+  techStack: string[];
+  features: ProjectFeature[];
+}
+
 export interface DeveloperProfile {
   id: string;
   name: string;
   studentId: string;
   program: string;
   role: string;
-  education?: string;
+  tagline?: string;
   bio?: string;
-  skills?: string[];
-  certifications?: string[];
+  location?: string;
+  email?: string;
   photoUrl: string;
   githubUrl?: string;
   linkedinUrl?: string;
-  isLead?: boolean;
+  skills?: string[];
 }
 
